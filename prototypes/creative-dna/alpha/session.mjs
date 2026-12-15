@@ -18,24 +18,33 @@ check.setAuthTag(data.subarray(-16));
 check.update(data.subarray(12, -16));
 check.final();
 
+const files = new Map([
+  ["/", ["text/html; charset=utf-8", index]],
+  ["/index.html", ["text/html; charset=utf-8", index]],
+  ["/?new=1", ["text/html; charset=utf-8", index]],
+  [
+    "/latest.json",
+    ["application/json", await readFile(new URL("./site/latest.json", import.meta.url))],
+  ],
+  ["/sync.mjs", ["text/javascript", await readFile(new URL("./site/sync.mjs", import.meta.url))]],
+  ["/session.hfa", ["application/octet-stream", data]],
+]);
 const server = createServer((req, res) => {
-  const isPage = req.url === "/" || req.url === "/index.html";
-  if (
-    (!isPage && req.url !== "/session.hfa") ||
-    req.method !== "GET" ||
-    req.headers.host !== "127.0.0.1:" + server.address().port
-  ) {
+  const file = files.get(req.url);
+  if (!file || req.method !== "GET" || req.headers.host !== "127.0.0.1:" + server.address().port) {
     res.writeHead(404).end();
     return;
   }
+  const [type, bytes] = file;
   res.writeHead(200, {
-    "Content-Type": isPage ? "text/html; charset=utf-8" : "application/octet-stream",
+    "Content-Type": type,
+    "Content-Length": bytes.length,
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
     "X-Content-Type-Options": "nosniff",
   });
-  res.end(isPage ? index : data);
+  res.end(bytes);
 });
 server.listen(0, "127.0.0.1", () => {
-  console.log("http://127.0.0.1:" + server.address().port + "/#" + token);
+  console.log("http://127.0.0.1:" + server.address().port + "/?new=1#" + token);
 });

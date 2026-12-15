@@ -24,4 +24,5 @@ const temp = new URL("site/session.hfa.local", import.meta.url);
 await writeFile(keyPath, key.toString("base64url") + "\n", { flag: "wx", mode: 0o600 });
 await writeFile(temp, bytes, { mode: 0o644 });
 await rename(temp, target);
+await import("./build-info.mjs");
 console.log("Packaged one alpha session. Keep the new key separate from the site.");
