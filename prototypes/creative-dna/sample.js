@@ -104,5 +104,31 @@ window.fixture = (() => {
   for (const file of ["click-soft", "whoosh-slide", "chime-soft", "whoosh-morph"])
     media[file + ".mp3"] = "assets/" + file + ".mp3";
 
+  C.scout = [
+    {
+      source: "tldraw",
+      title: "Shared canvas",
+      url: "https://www.tldraw.com/",
+      why: "Two agents connect to the same drawing.",
+      tags: "canvas agents tldraw",
+      file: "assets/tld.mp4",
+      still: "assets/tld.jpg",
+    },
+    {
+      source: "tldraw",
+      title: "Sync diagram",
+      url: "https://www.tldraw.com/",
+      why: "The diagram compares cloud and local sync.",
+      tags: "local cloud sync",
+      file: "assets/cloud.mp4",
+      still: "assets/cloud.jpg",
+    },
+  ];
+  for (const o of C.scout) {
+    media[o.file] = o.file;
+    media[o.still] = o.still;
+  }
+  C.webDefaults = [null, null, 0, 1, 0, 1];
+  C.panels = { 0: { name: "Board recording", file: C.scout[1].file, still: C.scout[1].still } };
   return { C, media };
 })();

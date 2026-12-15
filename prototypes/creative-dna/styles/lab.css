@@ -1,0 +1,244 @@
+#app .lab-bar {
+  height: 62px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 0 30px;
+  border-bottom: 1px solid var(--line);
+}
+.lab-bar .brand {
+  font-size: 20px;
+}
+.lab-bar .brand img {
+  width: 30px;
+}
+.lab-browse,
+.lab-name,
+.lab-all,
+.lab-arrow,
+.lab-source,
+.lab-chat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.lab-browse {
+  gap: 5px;
+}
+.lab-name {
+  gap: 9px;
+  min-width: 190px;
+  font-size: 16px;
+}
+.lab-name span,
+.lab-desc h3 span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mint);
+  font-variant-numeric: tabular-nums;
+}
+.lab-arrow,
+.lab-chat {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  color: var(--muted);
+  background: #ffffff0b;
+}
+.lab-arrow:hover,
+.lab-chat:hover,
+.lab-all:hover {
+  color: var(--mint);
+  background: #ffffff13;
+}
+.lab-all,
+.lab-count {
+  grid-column: 3;
+  justify-self: end;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+  gap: 9px;
+  color: var(--muted);
+}
+.lab-all i {
+  height: 12px;
+  width: 12px;
+  background: conic-gradient(currentColor 0 0) 0 0/5px 5px space;
+}
+#app.page3 main:has(.lab),
+#app.lab-home main {
+  min-height: calc(100svh - 62px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 32px 16px;
+}
+.lab {
+  width: 100%;
+  max-width: 1160px;
+  text-align: left;
+  margin: auto;
+}
+.lab .scene {
+  display: block;
+  width: 100%;
+  max-height: none;
+  height: auto;
+  aspect-ratio: 9/16;
+  border-radius: 13px;
+}
+.lab .lab-tile {
+  position: relative;
+}
+.lab .lab-source {
+  position: absolute;
+  bottom: 9px;
+  right: 8px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  color: white;
+  font:
+    500 12px TT,
+    Arial,
+    sans-serif;
+  z-index: 4;
+  gap: 5px;
+  opacity: 0;
+  pointer-events: none;
+  border-radius: 7px;
+  background: #12110fd9;
+  white-space: nowrap;
+  padding: 6px 8px;
+  transition: opacity 0.15s;
+}
+.lab-tile:is(:hover, :focus-visible, :focus-within) .lab-source {
+  opacity: 1;
+}
+.lab .lab-tile:has(.source-only) .lab-source {
+  display: none;
+}
+.lab .clean-video .play {
+  top: auto;
+  bottom: 12px;
+  left: 12px;
+  transform: none;
+}
+.lab .section-picker {
+  font-size: 15px;
+  font-weight: 600;
+}
+.lab .lab-chat {
+  flex-shrink: 0;
+}
+.lab .primary {
+  height: 46px;
+  min-height: 46px;
+  padding-inline: 23px;
+  font-size: 16px;
+}
+.lab .back {
+  font-size: 15px;
+}
+.lab .clean-video time {
+  font-size: 12px;
+}
+.lab-menu {
+  width: 100%;
+  max-width: 1370px;
+  margin: auto;
+}
+.lab-intro {
+  text-align: center;
+  margin-bottom: clamp(16px, 3.3vh, 38px);
+}
+.lab-intro h1 {
+  font-size: clamp(32px, 4.9vh, 54px);
+  line-height: 1.12;
+}
+.lab-intro p {
+  color: var(--muted);
+  font-size: 16px;
+  margin-top: 8px;
+}
+.lab-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.lab-grid article {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.lab-grid article:is(:hover, :focus-within) {
+  border-color: var(--mint);
+  background: #302e2a;
+}
+.lab-window {
+  position: relative;
+  width: 100%;
+  height: clamp(123px, min(16vw, 23svh), 238px);
+  overflow: hidden;
+  background: #1c1a18;
+  pointer-events: none;
+  border-bottom: 1px solid var(--line);
+}
+.lab-mini {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1160px;
+  transform: translate(-50%, -50%) scale(var(--scale-lab, 0.23));
+  pointer-events: none;
+}
+.lab-desc {
+  padding: 15px 17px 17px;
+}
+.lab-desc h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lab-desc p {
+  font-size: 14px;
+  line-height: 1.35;
+  margin-top: 6px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.lab-grid .open-lab {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+}
+@media (max-height: 765px) {
+  .lab-window {
+    height: 21svh;
+  }
+  .lab-desc {
+    padding: 12px 14px;
+  }
+  .lab-desc p {
+    font-size: 13px;
+  }
+  .lab-intro {
+    margin-bottom: 17px;
+  }
+  .lab-desc h3 {
+    font-size: 17px;
+  }
+  .lab-grid {
+    gap: 14px;
+  }
+}

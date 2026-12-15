@@ -236,7 +236,7 @@ function useFormat(n) {
   state.section = 0;
   state.followup = null;
 }
-// The first saved visual in each section is used in the one working cut.
+// The most recently selected visual in each section is used in the one working cut.
 function completePlan() {
   return state.chosen.every((a) => a.length);
 }
@@ -268,6 +268,7 @@ function opt(i, j) {
     edit = ed(i, j);
   if (edit.type !== undefined) Object.assign(row, options[i][edit.type]);
 
+  if (row[3] === "panel" && C.panels?.[i]) row[2] = C.panels[i].name;
   if (row[3] === "feed") {
     const x = brollId(i, j);
     row[0] = assetName(x);
@@ -572,6 +573,7 @@ function fixData() {
 }
 
 function render(soft = false) {
+  closePicker?.();
   const top = window.scrollY;
   stopPlayer();
   const el = $("#app");
@@ -592,12 +594,8 @@ function render(soft = false) {
       state.checking ? state.rollTime : 0,
     );
   if (state.step === 3) {
-    $(".section-picker select").onchange = (e) => {
-      focusSection(+e.target.value);
-      $(".section-picker select").focus({ preventScroll: true });
-    };
+    mountPlanSources();
   }
-
   if (state.step >= 4 && !state.done) mountPlayer("review", state.lastTime);
 }
 function go(i, keep = false) {
@@ -1121,8 +1119,17 @@ function onScreen(i, t, kind, variant, src, cues) {
   if (!cue || src > cue.to + 0.17) return "";
   return cue === cues[i][0] ? cue.text.charAt(0).toUpperCase() + cue.text.slice(1) : cue.text;
 }
-function panel(i) {
-  if (!A) return '<div class="splitshot">' + pic(panelStills[i]) + "</div>";
+function panel(i, live = false) {
+  const insert = C.panels?.[i];
+  if (insert)
+    return (
+      '<div class="splitshot">' +
+      (live
+        ? `<video class="surface" muted playsinline preload="auto" poster="${media[insert.still]}" src="${media[insert.file]}"></video>`
+        : pic(insert.still, "scout-insert")) +
+      "</div>"
+    );
+  if (!A) return '<div class="splitshot">' + pic(C.panels?.[i]?.still || panelStills[i]) + "</div>";
   return '<div class="topshot shot' + i + '">' + pic(panelStills[i]) + "</div>";
 }
 function poster(i) {
@@ -1156,7 +1163,7 @@ function visual(i, j, t, live = false, unused = false, neutral = false, trial = 
   if (live && t >= 3.2 && trial < 0) return "";
   if (kind === "feed") return stockVisual(i, neutral ? stockFor(i) : brollId(i, j), live);
   if (kind === "poster") content = poster(i);
-  else if (kind === "panel") content = panel(i);
+  else if (kind === "panel") content = panel(i, live);
   else {
     const custom =
       trial === 2 || trial === 3
@@ -1170,7 +1177,7 @@ function visual(i, j, t, live = false, unused = false, neutral = false, trial = 
 function preview(i, j, neutral = false) {
   const kind = (neutral ? options[i][j] : opt(i, j))[3];
   const base = kind === "sequence" || kind === "poster" ? "" : pic(C.still[i], "poster");
-  return `<div class="scene ${state.fix[2] ? "grade" : ""} ${state.fix[3] ? "" : "fit"}">${base}${visual(i, j, 0.3, false, true, neutral)}</div>`;
+  return `<div data-idea="${j}" data-part="${i}" class="scene ${state.fix[2] ? "grade" : ""} ${state.fix[3] ? "" : "fit"}">${base}${visual(i, j, 0.3, false, true, neutral)}</div>`;
 }
 
 const defaultTrim = (i) => words[i].map((w) => w.retry);
@@ -1461,6 +1468,7 @@ function timeline() {
   return manualTimeline();
 }
 let playingLine = null;
+
 function listen(i, original = false) {
   const action = original ? "hearRaw" : "hear",
     was = playingLine?.dataset.action === action;
@@ -1567,17 +1575,211 @@ function sfxLine(i) {
   return `<div class="soundline">${I(n >= 0 ? "Folder" : "SpeakerSlash", 15)}
  ${btn("sounds:" + i, "<span>SFX</span>" + (n >= 0 ? "<b>" + sounds[n][0] + "</b>" : "<b>Add sound</b>" + I("Folder", 16)) + I("CaretDownB", 11), "soundpick", (n >= 0 ? "HyperDrive · " + sounds[n][0] + " · " : "HyperDrive · ") + "Change sound effect for " + sections[i])}</div>`;
 }
+function scoutControls(i) {
+  return (
+    '<div class="scout-controls">' +
+    sfxLine(i) +
+    (webShots.length
+      ? btn("scout:" + i, I("Broadcast", 16) + "Asset Scout", "asset-scout", "Browse online B-roll")
+      : "") +
+    planNoteLine(i) +
+    "</div>"
+  );
+}
 function soundDrawer(i) {
   showDrawer(
     sections[i] + " sound",
     `<div class="source">${I("FolderOpen", 19)} HyperDrive / ${C.first} / SFX</div><p class="sound-desc">Choose a sound to play when ${sections[i]} starts.</p>
- ${sounds.map(([name, , d], x) => `<div class="sounditem">${btn("sfx:" + i + ":" + x, "<b>" + name + "</b><span>" + d + "</span>" + mark(state.sfx[i] === x, true), "sel-sound")}` + "</div>").join("")}
+ ${sounds.map(([name, , d], x) => `<div class="sounditem">${btn("audition:" + x, I("PlayF", 13), "audition", "Preview " + name)}${btn("sfx:" + i + ":" + x, "<b>" + name + "</b><span>" + d + "</span>" + mark(state.sfx[i] === x, true), "sel-sound")}` + "</div>").join("")}
  ${btn("sfx:" + i + ":-1", I("SpeakerSlash", 18) + "No sound effect " + mark(state.sfx[i] === -1, true), "no-sound")}`,
     "",
   );
 }
+// Only real source media can play while the cut is being planned.
+function libraryClip(file) {
+  if (
+    !file ||
+    !media[file] ||
+    !(C.libraryClips?.includes(file) || C.scout?.some((shot) => shot.file === file))
+  )
+    return null;
+  if ([C.video, C.cleanVideo, C.published, C.portrait].some((k) => k && media[k] === media[file]))
+    return null;
+  return file;
+}
+function planClip(i, j) {
+  const kind = opt(i, j)[3];
+  if (kind === "feed") return libraryClip(footageBank[brollId(i, j)][3]);
+  if (kind === "panel") return libraryClip(C.panels?.[i]?.file);
+  return null;
+}
 function cleanPlayer(i) {
-  return `<div class="clean-video scene ${landscape() ? "land" : ""} ${state.fix[2] ? "grade" : ""} ${state.fix[3] ? "" : "fit"}" role="img" aria-label="Cleaned ${sections[i]} A-roll">${pic(C.still[i], "poster")}<span class="asset-badge">${I("VideoCamera", 14)}Your footage</span><time>${sectionDuration(i)}</time></div>`;
+  return `<button type="button" class="clean-video scene ${landscape() ? "land" : ""} ${state.fix[2] ? "grade" : ""} ${state.fix[3] ? "" : "fit"}" data-a="cleanplay" aria-label="Play cleaned ${sections[i]} A-roll"><video class="poster" playsinline preload="none" poster="${media[C.still[i]]}"></video><span class="asset-badge">${I("VideoCamera", 14)}Your footage</span><span class="play">${I("PlayF", 16)}</span><time>${sectionDuration(i)}</time></button>`;
+}
+function mountPlanSources() {
+  const clean = $(".clean-video"),
+    v = clean?.querySelector("video");
+  const tl = timeline(),
+    i = state.section;
+  const raw = (t) => tl.skips.reduce((x, [a, b]) => (x >= a - 0.00001 ? x + b - a : x), t);
+  let active, raf;
+  function finish() {
+    cancelAnimationFrame(raf);
+    if (!active) return;
+    const { video, button } = active;
+    video.onended = null;
+    active = null;
+    video.pause();
+    if (video === v) {
+      video.currentTime = raw(tl.bounds[i]);
+      clean.classList.remove("playing");
+      clean.querySelector(".play").innerHTML = I("PlayF", 16);
+      clean.setAttribute("aria-label", "Play cleaned " + sections[i] + " A-roll");
+    } else {
+      video.remove();
+      button.innerHTML = I("PlayF", 14);
+      button.setAttribute("aria-label", button.title);
+    }
+  }
+  function start(video, button) {
+    stopSound();
+    active = { video, button };
+    video.onended = finish;
+    video.play().catch(() => {
+      if (active?.video === video) {
+        finish();
+        flash("Couldn’t open this source.");
+      }
+    });
+  }
+  function toggle() {
+    if (!v || !v.getClientRects().length) return;
+    const same = active?.video === v;
+    finish();
+    if (same) return;
+    clean.classList.add("playing");
+    clean.setAttribute("aria-label", "Stop cleaned A-roll");
+    clean.querySelector(".play").innerHTML = I("PauseF", 16);
+    if (!v.src) v.src = tl.url;
+    const begin = raw(tl.bounds[i]),
+      end = raw(tl.bounds[i + 1]);
+    v.currentTime = begin;
+    start(v, clean);
+    function check() {
+      if (active?.video !== v) return;
+      if (v.currentTime >= end - 0.014) {
+        finish();
+        return;
+      }
+      if (!v.seeking)
+        for (const [a, b] of tl.skips)
+          if (v.currentTime >= a && v.currentTime < b - 0.001) v.currentTime = b;
+      raf = requestAnimationFrame(check);
+    }
+    check();
+  }
+  player = { pause: finish, dispose: finish, toggle };
+  if (clean) clean.onclick = toggle;
+  // Place playback beside the selection button. Playing a source never changes the shortlist.
+  for (const scene of $$(".pick .shot .scene[data-idea],.lab .scene[data-idea]")) {
+    if (
+      scene.closest("[inert], .b-mini, .b-revisit, .cv-targets, .cx-compare, .wc-cell, .cc-frame")
+    )
+      continue;
+    const j = +scene.dataset.idea,
+      file = planClip(i, j);
+    if (!file || +scene.dataset.part !== i || scene.closest("[hidden]")) continue;
+    const card = scene.closest("button") || scene;
+    const host = card.parentElement;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "source-control";
+    const split = !!scene.querySelector(".splitshot");
+    trigger.title = C.scout?.some((shot) => shot.file === file)
+      ? "Play web capture"
+      : split
+        ? "Play HyperDrive screen recording"
+        : "Play HyperDrive clip";
+    trigger.setAttribute("aria-label", trigger.title);
+    trigger.dataset.sourceClip = file;
+    trigger.innerHTML = I("PlayF", 14);
+    function place() {
+      const r = scene.getBoundingClientRect(),
+        h = host.getBoundingClientRect();
+      trigger.hidden = r.width < 66 || !!host.closest("[inert]");
+      const size = r.width < 125 ? 24 : 30;
+      trigger.style.cssText =
+        "width:" +
+        size +
+        "px;height:" +
+        size +
+        "px;left:" +
+        (r.left - h.left + 7 - host.clientLeft) +
+        "px;top:" +
+        (r.bottom - h.top - size - 7 - host.clientTop) +
+        "px";
+    }
+    host.append(trigger);
+    place();
+    const obs = new ResizeObserver(place);
+    obs.observe(scene);
+    obs.observe(host);
+    const old = player.dispose;
+    player.dispose = () => {
+      obs.disconnect();
+      old();
+    };
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      const same = active?.button === trigger;
+      finish();
+      if (same) return;
+      const video = document.createElement("video");
+      video.className = "source-only";
+      video.playsInline = true;
+      video.src = media[file];
+      (scene.querySelector(".splitshot") || scene).append(video);
+      trigger.innerHTML = I("PauseF", 14);
+      trigger.setAttribute("aria-label", "Stop source clip");
+      start(video, trigger);
+    };
+  }
+}
+function mountStockSource(x) {
+  const file = libraryClip(footageBank[x][3]),
+    host = $(".source-view");
+  if (!file || !host) return;
+  host.insertAdjacentHTML(
+    "beforeend",
+    btn("sourceClip", I("PlayF", 15), "rollplay", "Play " + footageBank[x][1] + " clip"),
+  );
+  const trigger = host.querySelector(".rollplay");
+  let video;
+  function stop() {
+    video?.pause();
+    video?.remove();
+    video = null;
+    trigger.innerHTML = I("PlayF", 15);
+    trigger.setAttribute("aria-label", trigger.title);
+  }
+  drawer.stop = stop;
+  trigger.onclick = () => {
+    if (video) {
+      stop();
+      return;
+    }
+    player?.pause();
+    video = document.createElement("video");
+    video.className = "source-only";
+    video.playsInline = true;
+    video.src = media[file];
+    video.onended = stop;
+    host.prepend(video);
+    trigger.innerHTML = I("PauseF", 15);
+    trigger.setAttribute("aria-label", "Stop source clip");
+    video.play().catch(stop);
+  };
 }
 function notesFor(i) {
   return notes().filter((n) => n.section === i);
@@ -1589,14 +1791,136 @@ function planNoteLine(i) {
     : "";
 }
 function sectionPicker(i) {
-  const list = sections.map((name, k) => {
-    const n = notesFor(k).length;
-    return `<option value="${k}" ${k === i ? "selected" : ""}>${name} · ${range(k)}${state.chosen[k].length ? "" : " · Incomplete"}${n ? " · " + cnt(n, "comment") : ""}</option>`;
-  });
-  return `<label class="section-picker" title="Jump to section">
- <span class="section-count">${i + 1}/${sections.length}</span>${sections[i]}${I("CaretDownB", 11)}
- <select aria-label="Jump to section, ${i + 1} of ${sections.length}">${list.join("")}</select></label>`;
+  return btn(
+    "sections",
+    '<span class="section-count">' +
+      (i + 1) +
+      "/" +
+      sections.length +
+      "</span>" +
+      sections[i] +
+      I("CaretDownB", 12),
+    "section-picker",
+    "Jump to section, " + sections[i],
+    'aria-haspopup="listbox" aria-expanded="false"',
+  );
 }
+function publishSelect() {
+  const entries = selectedPublications();
+  if (entries.length < 2) return "<strong>" + trialTitle(entries[0] ?? -1) + "</strong>";
+  return btn(
+    "captions",
+    trialTitle(state.trial) + I("CaretDownB", 12),
+    "caption-menu",
+    "Preview and edit caption",
+    'aria-haspopup="listbox" aria-expanded="false"',
+  );
+}
+let closePicker = null;
+function openPicker(trigger, caption = false) {
+  if (closePicker) {
+    closePicker();
+    return;
+  }
+  const list = document.createElement("div");
+  const choices = caption ? selectedPublications() : sections.map((_, i) => i);
+  const active = caption ? state.trial : state.section;
+  list.id = "choices";
+  list.className = "hf-menu";
+  list.setAttribute("role", "listbox");
+  list.setAttribute("aria-label", caption ? "Captions" : "Sections");
+  list.innerHTML = choices
+    .map((k) => {
+      const on = active === k,
+        unpicked = !caption && !state.chosen[k].length;
+      const label = caption ? trialTitle(k) : sections[k];
+      const desc = caption ? "" : unpicked ? "Choose a visual" : range(k);
+      return `<button type="button" role="option" tabindex="-1" aria-selected="${on}" data-key="${k}"><span>${label}</span><small${unpicked ? ' class="missing"' : ""}>${desc}</small>${on ? I("CheckB", 16) : "<i></i>"}</button>`;
+    })
+    .join("");
+  document.body.append(list);
+  trigger.setAttribute("aria-controls", list.id);
+  trigger.setAttribute("aria-expanded", "true");
+  const rows = [...list.children];
+  const box = trigger.getBoundingClientRect(),
+    h = list.offsetHeight;
+  const below = innerHeight - box.bottom - 20,
+    above = box.top - 20,
+    down = below >= h || below >= above;
+  list.style.maxHeight = Math.max(125, down ? below : above) + "px";
+  list.style.left = Math.max(10, Math.min(innerWidth - list.offsetWidth - 10, box.left - 9)) + "px";
+  list.style.top = (down ? box.bottom + 8 : box.top - list.offsetHeight - 8) + "px";
+  function dismiss(restore = false) {
+    trigger.removeAttribute("aria-controls");
+    trigger.setAttribute("aria-expanded", "false");
+    list.remove();
+    closePicker = null;
+    events.abort();
+    if (restore) trigger.focus({ preventScroll: true });
+  }
+  const events = new AbortController(),
+    options = { capture: true, signal: events.signal };
+  closePicker = dismiss;
+  const refocus = () =>
+    $(caption ? ".caption-menu" : ".section-picker")?.focus({ preventScroll: true });
+  list.onclick = (e) => {
+    const target = e.target.closest("[data-key]");
+    if (!target) return;
+    const k = +target.dataset.key;
+    dismiss();
+    if (caption) testTrial(k, false);
+    else focusSection(k);
+    refocus();
+  };
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (!list.contains(e.target) && !trigger.contains(e.target)) dismiss();
+    },
+    options,
+  );
+  window.addEventListener("resize", () => dismiss(), options);
+  window.addEventListener(
+    "scroll",
+    (e) => {
+      if (e.target !== list) dismiss();
+    },
+    options,
+  );
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      const k = e.key;
+      if (k === "Tab") {
+        dismiss(true);
+        return;
+      }
+      if (k === "Escape") {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        dismiss(true);
+        return;
+      }
+      if (k === "Enter" || k === " ") return;
+      e.stopImmediatePropagation();
+      const n = rows.indexOf(document.activeElement);
+      const dest = { Home: 0, End: rows.length - 1, ArrowDown: n + 1, ArrowUp: n - 1 }[k];
+      if (dest != null) {
+        e.preventDefault();
+        rows[(dest + rows.length) % rows.length].focus();
+      }
+    },
+    options,
+  );
+  (rows[choices.indexOf(active)] || rows[0]).focus({ preventScroll: true });
+}
+document.addEventListener("keydown", (e) => {
+  const trigger = e.target.closest(".section-picker,.caption-menu");
+  if (!trigger || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+  e.preventDefault();
+  openPicker(trigger, trigger.classList.contains("caption-menu"));
+});
+
 function plan() {
   const i = state.section,
     arr = state.chosen[i],
@@ -1620,7 +1944,11 @@ function plan() {
      let on = arr.includes(x),
        o = opt(i, x),
        key = i + "-" + x,
-       label = o[3] === "feed" ? (footageBank[brollId(i, x)][3] ? "Alt angle" : "B-roll") : o[0];
+       label =
+         o[3] === "feed"
+           ? webShot(brollId(i, x))?.title ||
+             (footageBank[brollId(i, x)][3] ? "Alt angle" : "B-roll")
+           : o[0];
      if (A && i === 1 && x === 2 && brollId(i, x) === 16) label = "Typing detail";
      return `<div class="pick ${on ? "picked" : ""}">
  ${btn("choose:" + i + ":" + x, preview(i, x) + mark(on, true) + (on && arr.length > 1 && j === x ? '<span class="active-tag">In cut</span>' : ""), "shot", "Select " + label + " · " + o[1], 'aria-pressed="' + on + '"')}
@@ -1645,7 +1973,7 @@ function plan() {
        "</div>"
      : ""
  }
- <div class="under-options">${sfxLine(i)}${planNoteLine(i)}</div></div>
+ <div class="under-options">${scoutControls(i)}</div></div>
  </article>
  <div class="actions plan-actions">
  ${btn(i ? "section:" + (i - 1) : "toRoll", I("ArrowLeft", 17) + (i ? "Previous" : "Back to A-roll"), "back")}
@@ -1709,13 +2037,23 @@ const footageBank = L
     ]);
 for (const [title, tc, why, file, still] of C.alts)
   footageBank.push([title, "HyperDrive", tc, file, still, 50, why]);
+const webBase = footageBank.length;
+const webShots = C.scout || [];
+const webIndexes = webShots.map((o, n) => n + webBase);
+for (const shot of webShots) sources[shot.source] ??= "Broadcast";
+for (const shot of webShots)
+  footageBank.push([shot.title, shot.source, "0:04", shot.file, shot.still, 50, shot.why]);
+const webShot = (x) => webShots[x - webBase];
 const stockFor = (i) =>
-  (L ? [14, 6, 7, 14, 8, 15, 12] : A ? [15, 16, 14, 15, 16, 14] : [15, 14, 16, 3, 8, 2])[i];
+  C.webDefaults?.[i] != null
+    ? webBase + C.webDefaults[i]
+    : (L ? [14, 6, 7, 14, 8, 15, 12] : A ? [15, 16, 14, 15, 16, 14] : [15, 14, 16, 3, 8, 2])[i];
 function brollId(i, j) {
   const e = ed(i, j);
   return e.asset ?? (e.alt ? (stockFor(i) + 1) % 4 : stockFor(i));
 }
 function assetName(x) {
+  if (webShot(x)) return webShot(x).title;
   return footageBank[x][3] ? footageBank[x][0] : "B-roll · " + footageBank[x][0];
 }
 function stockMedia(x, _live) {
@@ -1785,7 +2123,7 @@ const shotSources = L
         name: "HyperDrive",
         icon: "Folder",
         action: "Search HyperDrive",
-        picks: A ? [14, 15, 16, 0, 6, 4, 7, 8, 5, 12] : [14, 15, 16, 6, 4, 7, 8, 5, 12],
+        picks: A ? [14, 15, 16, 17, 0, 6, 4, 7, 8, 5, 12] : [14, 15, 16, 6, 4, 7, 8, 5, 12],
         ideas: A
           ? ["At the laptop", "Bot workspace", "Usage meter"]
           : ["On camera", "Linux server", "Agent window"],
@@ -1830,6 +2168,33 @@ const shotSources = L
       },
     ];
 
+if (webShots.length) {
+  const web = shotSources[1];
+  web.picks = webIndexes;
+  web.action = "Find clips";
+  web.sentence = (i) =>
+    L
+      ? "I’ll check author and publisher pages for the book in " + sections[i].toLowerCase() + "."
+      : A
+        ? "I’ll look for Grok Bot interfaces and the trigger announcement in Grok’s docs and changelog."
+        : "I’ll look for the tldraw canvas, its GitHub repo and Tailscale setup guides.";
+  web.ideas = webShots.slice(0, 4).map((o) => o.title);
+}
+function openScout(i) {
+  const j = options[i].findIndex((o) => o[3] === "feed");
+  const original = brollId(i, j);
+  state.browse = {
+    i,
+    j,
+    original,
+    x: original,
+    source: 1,
+    stage: "results",
+    prompt: "",
+    scout: true,
+  };
+  findStock();
+}
 function openStock(i, j) {
   const original = opt(i, j)[3] === "sequence" ? 14 : brollId(i, j);
   state.browse = { i, j, original, x: original, source: -1, stage: "similar", prompt: "" };
@@ -1862,15 +2227,31 @@ function findStock(q = "") {
   b.prompt = q.trim();
   b.x = b.original;
   b.stage = "results";
-  b.matches = rankedShots(b.i, b.source, q)
-    .filter((x) => x !== b.original)
-    .slice(0, 4);
+  const ranked = rankedShots(b.i, b.source, q);
+  if (b.scout || b.source === 1) b.x = ranked[0] ?? b.original;
+  b.matches = ranked.filter((x) => x !== b.x).slice(0, 4);
   stockDrawer();
 }
 function rankedShots(i, source, q) {
   const method = shotSources[source];
   const text = q.toLowerCase(),
     idx = method.ideas.findIndex((x) => text.includes(x.toLowerCase()));
+  if (source === 1 && webShots.length) {
+    const preferred = C.webDefaults?.[i] ?? (L ? 0 : A ? i % 3 : i % 2);
+    const score = (id) => {
+      const item = webShot(id);
+      return (
+        (id === webBase + preferred ? 4 : 0) +
+        text
+          .split(/[^a-z0-9]+/)
+          .filter(
+            (w) => w.length > 2 && (" " + item.tags + " " + item.title.toLowerCase()).includes(w),
+          ).length *
+          10
+      );
+    };
+    return [...webIndexes].sort((a, b) => score(b) - score(a));
+  }
   const order = [A ? [14, 7, 4] : [14, 15, 16], A ? [3, 2, 1] : [0, 1, 3], [9, 10, 11]][source];
   const prefer =
     idx >= 0
@@ -1896,33 +2277,42 @@ function stockDrawer() {
     directing = stage === "how";
   const matches = results
     ? b.matches
-    : (footageBank[original][3]
-        ? [14, 15, 16, 4, 5, 7]
-        : footageBank[original][1] === "Generated"
-          ? [9, 10, 11, 13, 4]
-          : footageBank[original][1] === "HyperDrive"
-            ? [4, 5, 6, 7, 8]
-            : [0, 1, 2, 3, 4, 5, 7]
-      )
-        .filter((y) => y !== original)
-        .slice(0, 4);
+    : webShot(original)
+      ? rankedShots(i, 1, "")
+          .filter((y) => y !== original)
+          .slice(0, 4)
+      : (footageBank[original][3]
+          ? [14, 15, 16, ...(A && footageBank[17] ? [17] : []), 4, 5, 7]
+          : footageBank[original][1] === "Generated"
+            ? [9, 10, 11, 13, 4]
+            : footageBank[original][1] === "HyperDrive"
+              ? [4, 5, 6, 7, 8]
+              : [0, 1, 2, 3, 4, 5, 7]
+        )
+          .filter((y) => y !== original)
+          .slice(0, 4);
   const reason = why;
-  const sourceText = video
-    ? "HyperDrive · " +
-      (L
-        ? "Founder School"
-        : A
-          ? "35 shorts a week"
-          : x === 14
-            ? "Desk recording"
-            : "Home office") +
-      " · " +
-      tc
-    : src === "Generated"
-      ? "Concept · " + C.first + "’s DNA"
-      : src === "HyperDrive"
-        ? "HyperDrive · " + tc
-        : src + " · Published post at " + tc;
+  const item = webShot(x);
+  const sourceText = item
+    ? `<a class="scout-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${item.source} · 0:04 ↗</a>`
+    : video
+      ? "HyperDrive · " +
+        (L
+          ? "Founder School"
+          : A
+            ? x === 17
+              ? "AI and livestreaming"
+              : "35 shorts a week"
+            : x === 14
+              ? "Desk recording"
+              : "Home office") +
+        " · " +
+        tc
+      : src === "Generated"
+        ? "Concept · " + C.first + "’s DNA"
+        : src === "HyperDrive"
+          ? "HyperDrive · " + tc
+          : src + " · Published post at " + tc;
   const current = `<div class="sourcecard"><div class="source-view ${landscape() ? "land" : ""}">${stockMedia(x, false)}</div>
  <div><span class="pre-label">${x === original ? "Current shot" : "Preview"}</span><h3>${name}</h3><div class="source">${I(sources[src], 15)}${sourceText}</div>
  <p>${reason}</p>${x !== original ? btn("candidate:" + original, I("ArrowUUpLeft", 14) + "Show current shot", "plain return-source") : ""}</div></div>`;
@@ -1954,7 +2344,7 @@ function stockDrawer() {
         const [label, s, time] = footageBank[y];
         return btn(
           "candidate:" + y,
-          `<div class="similar-shot">${stockMedia(y, false)}<span>${time === "Design" ? time : "At " + time}</span></div><b>${label}</b><em>${I(sources[s], 13)} ${s === "X" ? "Social" : s}</em>`,
+          `<div class="similar-shot">${stockMedia(y, false)}<span>${time === "Design" || webShot(y) ? time : "At " + time}</span></div><b>${label}</b><em>${I(sources[s], 13)} ${s === "X" ? "Social" : s}</em>`,
           "altchoice " + (x === y ? "on" : ""),
           "Preview " + label,
           'aria-pressed="' + (x === y) + '"',
@@ -1968,10 +2358,11 @@ function stockDrawer() {
   <div class="altgrid">${grid}</div>`;
     footer =
       steerField(results ? "Refine these options…" : "Try “Show the speaker instead”") +
-      `<div class="row source-actions">${btn("close", "Cancel", "back")}${btn("useasset", I("CheckB", 17) + "Use this shot", "primary compact", "", x === original ? "disabled" : "")}</div>`;
+      `<div class="row source-actions">${btn("close", "Cancel", "back")}${btn("useasset", I("CheckB", 17) + "Use this shot", "primary compact", "", x === original && !b.scout ? "disabled" : "")}</div>`;
   }
-  showDrawer(sections[i] + " · B-roll", body, footer, false, true);
+  showDrawer(sections[i] + (b.scout ? " · Asset Scout" : " · B-roll"), body, footer, false, true);
   $(".drawer").classList.add("stockdrawer");
+  mountStockSource(x);
   const form = $("#steer-form");
   if (form)
     form.onsubmit = (e) => {
@@ -1984,6 +2375,7 @@ function useAsset() {
   const { i, j, x } = state.browse;
   state.edits[i + "-" + j] = { type: options[i].findIndex((o) => o[3] === "feed"), asset: x };
 
+  setChoice(i, j);
   closeDrawer();
   render(true);
   flash(footageBank[x][0] + " applied to " + sections[i].toLowerCase() + " option " + (j + 1));
@@ -2001,6 +2393,7 @@ function showChat(i, j, focus = false) {
   const k = i + "-" + j,
     o = opt(i, j),
     chat = state.chats[k] || [];
+
   const sugg =
     o[3] === "talk"
       ? [A ? "Try plum text" : "Try blue text", "Show B-roll"]
@@ -2037,6 +2430,7 @@ function sendChat(i, j, q) {
   const k = i + "-" + j,
     t = (state.chats[k] ??= []),
     now = opt(i, j);
+
   t.push({ mine: true, text: q });
   let text = "Here are other visuals for this line. Pick one to replace the current option.",
     picks = options[i].map((o, x) => ["type", x, o[0]]).filter((v) => v[2] !== now[0]);
@@ -2189,6 +2583,7 @@ function syncReviewPart(i, force = false) {
   $$(".cut-option").forEach((el, n) => {
     el.classList.toggle("current", n === i);
     el.setAttribute("aria-pressed", n === i);
+
     const count = pending(n).length;
     if (force) {
       const saved = state.chosen[n].length;
@@ -2212,14 +2607,14 @@ function refreshNotes() {
 }
 function swapLive(i, j) {
   if (state.paths.length || state.draft.trim()) saveNote();
-  const t = player.time(),
-    muted = $("#main-video").muted;
+  const muted = $("#main-video").muted;
   player.pause();
   clearDraft();
   setChoice(i, j);
-  state.lastTime = sectionAt(t) === i ? t : timeline().bounds[i] + 0.01;
+  state.lastTime = timeline().bounds[i] + 0.01;
   render(true);
   if (muted) player.mute();
+  player.toggle();
 }
 
 function activeSection() {
@@ -2675,11 +3070,6 @@ function scheduledFor(dt) {
     }) || ""
   );
 }
-function publishSelect() {
-  const entries = selectedPublications();
-  if (entries.length < 2) return "<strong>" + trialTitle(entries[0] ?? -1) + "</strong>";
-  return `<select aria-label="Preview and edit caption" id="publish-preview">${entries.map((x) => '<option value="' + x + '" ' + (x === state.trial ? "selected" : "") + ">" + trialTitle(x) + "</option>").join("")}</select>`;
-}
 function publishedCopy(x) {
   return x === -1 ? state.copy : (state.schedule.overrides[x] ?? state.copy);
 }
@@ -2841,7 +3231,82 @@ function stopPlayer() {
   }
 }
 
+// Drive every graphic with the cut clock. Seek and pause have the same effect as on a video track.
+function animateSelection(root) {
+  const tracks = [];
+  const animate = (el, frames, delay, duration, easing = "cubic-bezier(.19,.85,.26,1)") => {
+    if (!el) return;
+    const a = el.animate(frames, { duration, delay, easing, fill: "both" });
+    a.pause();
+    a.currentTime = 0;
+    tracks.push(a);
+  };
+  const enter = (selector, delay, dy = 16, stagger = 0) => {
+    root.querySelectorAll(selector).forEach((node, index) =>
+      animate(
+        node,
+        [
+          { opacity: 0, translate: "0 " + dy + "px", scale: ".96" },
+          { opacity: 1, translate: "0 0", scale: "1" },
+        ],
+        delay + index * stagger,
+        395,
+      ),
+    );
+  };
+  enter(".boardhead,.filmcard>div:first-child,.book-art>span", 0, -12);
+  root.querySelectorAll(".nodeRow strong").forEach((note, index) => {
+    const dir = index % 2 ? 1 : -1;
+    animate(
+      note,
+      [
+        { opacity: 0, scale: ".72", rotate: dir * 13 + "deg", translate: dir * 25 + "px -22px" },
+        { opacity: 1, scale: "1.055", rotate: -dir * 3 + "deg", translate: "0 3px", offset: 0.7 },
+        { opacity: 1, scale: "1", rotate: "0deg", translate: "0 0" },
+      ],
+      160 + index * 260,
+      460,
+      "cubic-bezier(.24,.8,.4,1)",
+    );
+  });
+  root.querySelectorAll(".whiteboard path").forEach((path) => {
+    const length = path.getTotalLength();
+    path.style.strokeDasharray = String(length);
+    animate(path, [{ strokeDashoffset: length }, { strokeDashoffset: 0 }], 795, 640, "ease-in-out");
+  });
+  enter(".whiteboard>span", 1330, 13);
+  enter(".mosaic img,.listcard span", 175, 21, 77);
+  enter(".filmcard>strong", 205, 24);
+  enter(".filmcard>i", 1010, 12);
+  enter(".book-art>b", 235, 25);
+  enter(".book-art>b i", 560, 7);
+  enter(".type-treatment,.topshot", 0, -18);
+  enter(".type-treatment strong", 145, 14);
+  enter(".board-insert b", 155, 13);
+  animate(
+    root.querySelector(".splitshot"),
+    [{ clipPath: "inset(98% 0 0)" }, { clipPath: "inset(0 0 0)" }],
+    20,
+    425,
+  );
+  animate(
+    root.querySelector(".splitshot img,.topshot img,.board-insert img"),
+    [{ scale: "1" }, { scale: "1.09" }],
+    0,
+    3180,
+    "linear",
+  );
+  const treatment = root.querySelector(".treatment");
+  if (treatment && !treatment.querySelector("video")) {
+    animate(treatment, [{ opacity: 1 }, { opacity: 0 }], 3000, 195, "ease-in");
+  }
+  return (local) => {
+    for (const track of tracks) track.currentTime = Math.round(Math.max(0.01, local) * 1000);
+  };
+}
+
 function mountPlayer(mode, start = 0) {
+  let setAnimation = null;
   const raw = mode === "raw" || mode === "source",
     v = $("#main-video"),
     screen = $("#player-scene"),
@@ -2920,6 +3385,7 @@ function mountPlayer(mode, start = 0) {
         graphics.innerHTML = trialEffect(variant, i, j, local, true);
         graphics.append(subtitle);
         prev = key;
+        setAnimation = animateSelection(graphics);
         screen.classList.toggle("warm-trial", variant === 1);
         screen.classList.toggle("blue-trial", variant === 0);
         if ($("#chapters")) $("#chapters").innerHTML = chapters(i);
@@ -2929,6 +3395,7 @@ function mountPlayer(mode, start = 0) {
           if ($(".current-sound")) $(".current-sound").dataset.a = "sounds:" + i;
         }
       }
+      setAnimation?.(local);
       const customIntro =
         variant >= 0 && variant !== 1 && local < (variant >= 4 ? variant - 3 : 3.2);
       const useFootage = kind === "sequence" && !customIntro;
@@ -3055,8 +3522,6 @@ function mountPlayer(mode, start = 0) {
     paint();
     $("#feedback-field").focus();
   };
-  if ($("#publish-preview"))
-    $("#publish-preview").onchange = (e) => testTrial(+e.target.value, false);
 
   v.onplay = v.onpause = v.onended = setPlay;
   v.onseeked = v.ontimeupdate = update;
@@ -3145,7 +3610,7 @@ function enable(i) {
 function toggleChoice(i, j) {
   let arr = state.chosen[i];
   if (arr.includes(j)) arr.splice(arr.indexOf(j), 1);
-  else arr.push(j);
+  else arr.unshift(j);
 
   render(true);
 }
@@ -3227,7 +3692,18 @@ document.addEventListener("click", (ev) => {
     return;
   }
 
+  if (a === "audition") {
+    player?.pause();
+    playSound(i, b);
+    return;
+  }
+  if (a === "scout") {
+    player?.pause();
+    openScout(i);
+    return;
+  }
   if (a === "sounds") {
+    player?.pause();
     soundDrawer(i);
     return;
   }
@@ -3481,6 +3957,10 @@ document.addEventListener("click", (ev) => {
     loading("Building your video", "Applying your storyboard to the A-roll…", () => go(4));
     return;
   }
+  if (a === "sections" || a === "captions") {
+    openPicker(b, a === "captions");
+    return;
+  }
   if (a === "section") {
     focusSection(i);
     return;
@@ -3533,6 +4013,7 @@ document.addEventListener("keydown", (e) => {
     return;
   }
   if (e.key === "Escape" && drawer) {
+    e.stopImmediatePropagation();
     closeDrawer();
     return;
   }
