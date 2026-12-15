@@ -58,6 +58,7 @@
     </main>
     <script type="module">
       const status = document.getElementById("status");
+      const startVideo = new URLSearchParams(location.search).get("new") === "1";
       async function openSession() {
         const fragment = location.hash.slice(1);
         if (!/^[\w-]{43}$/.test(fragment)) {
@@ -74,13 +75,18 @@
           (c) => c.charCodeAt(0),
         );
         const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-        const response = await fetch("./session.hfa", {
+        const options = {
           cache: "no-store",
           credentials: "omit",
           redirect: "error",
-        });
+        };
+        const sync = startVideo ? await import("./sync.mjs") : null;
+        const build = await sync?.latest(options);
+        const response = await fetch("./session.hfa", options);
         if (!response.ok) throw new Error("Session unavailable");
-        const bytes = new Uint8Array(await response.arrayBuffer());
+        const bytes = sync
+          ? await sync.download(response, build)
+          : new Uint8Array(await response.arrayBuffer());
         if (bytes.length < 1000) throw new Error("Session file unavailable");
         const plain = await crypto.subtle.decrypt(
           { name: "AES-GCM", iv: bytes.subarray(0, 12) },
@@ -98,11 +104,25 @@
         script.textContent = source.textContent;
         source.remove();
         document.head.querySelector("style").replaceWith(...app.head.querySelectorAll("style"));
+        if (sync) {
+          app.body.prepend(sync.splash);
+          app.getElementById("app").inert = true;
+        }
         document.body.replaceWith(app.body);
         document.body.append(script);
+        if (sync) {
+          try {
+            // The authenticated app creates these object URLs locally.
+            await sync.ready(C.handle, C.refs.map((ref) => media[ref.img]).filter(Boolean));
+          } finally {
+            document.getElementById("app").inert = false;
+            sync.splash.remove();
+          }
+        }
       }
       window.addEventListener("hashchange", () => location.reload());
       openSession().catch(() => {
+        document.querySelector("#alpha-sync")?.remove();
         status.textContent =
           "This session couldn’t open. Check the full invitation link and try again.";
       });
