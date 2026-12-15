@@ -1,0 +1,107 @@
+/* The tab row, and each tab's body under it. */
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tabs {
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  margin: 0 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tabs::-webkit-scrollbar {
+  display: none;
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 10px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--ux-ink-2);
+  font:
+    500 20px/29px "TT Norms Pro",
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tab:hover,
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tab[aria-selected="true"] {
+  color: var(--ux-ink);
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ux-ink);
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-tab:focus-visible {
+  outline: 2px solid var(--ux-action);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+:is([data-ux="revamp"], [data-dna-cards]) .dna-library-panel[hidden] {
+  display: none;
+}
+
+[data-ux="revamp"] .nw-ref-media {
+  display: block;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--st-media);
+}
+[data-ux="revamp"] .nw-ref-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-ux="revamp"] .nw-lib-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px 14px;
+  margin-top: 22px;
+}
+[data-ux="revamp"] .nw-lib-one {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ux-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  animation: st-pop 520ms var(--st-spring) backwards;
+  animation-delay: calc(var(--n) * 30ms);
+}
+[data-ux="revamp"] .nw-lib-one .nw-ref-media {
+  position: relative;
+  outline: 3px solid transparent;
+  outline-offset: -3px;
+  transition:
+    outline-color 160ms,
+    transform 220ms var(--st-spring);
+}
+[data-ux="revamp"] .nw-lib-one:hover .nw-ref-media {
+  transform: translateY(-4px);
+}
+[data-ux="revamp"] .nw-lib-one[aria-pressed="true"] .nw-ref-media {
+  outline-color: var(--ux-ink);
+}
+[data-ux="revamp"] .nw-lib-one b {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}

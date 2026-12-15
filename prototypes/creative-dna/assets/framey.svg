@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="63.55 34.44 73.22 68.97" width="1024" height="965">
+  <title>Framey</title>
+  <path d="M77.55 48.44 L122.77 65.85 L99.3 89.41 Z" fill="#fff" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+  <path d="M77.55 48.44 L122.77 65.85 L99.3 89.41 Z" fill="#3ce6ac" stroke="#3ce6ac" stroke-width="19" stroke-linejoin="round"/>
+  <circle cx="111.6" cy="68.2" r="11.5" fill="#fff"/>
+  <g transform="translate(111.6 68.2)"><circle cx="-2.8" r="1.9" fill="#16121a"/><circle cx="2.8" r="1.9" fill="#16121a"/></g>
+</svg>

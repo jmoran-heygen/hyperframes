@@ -1,0 +1,743 @@
+/* Source footage and destination are independent. */
+.page0 .intro.initial {
+  width: min(545px, 90vw);
+}
+.page0 main:has(.initial) {
+  padding: 12px 30px 5vh;
+}
+.page0 .initial .pickedfile,
+.page0 .initial .upload-box {
+  height: clamp(232px, 32vh, 315px);
+  gap: 12px;
+}
+.page0 .initial .pickedfile {
+  gap: 26px;
+}
+.page0 .initial .ratio-block {
+  width: 100%;
+  text-align: left;
+  margin: 24px 0;
+}
+.initial .ratio-block h3 {
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+.initial .ratio {
+  padding: 14px 18px;
+}
+.initial .ratio.selected .ratio-icon {
+  color: var(--mint);
+}
+.initial .demo-note {
+  height: 30px;
+  margin-top: 0;
+}
+.books .initial .pickedfile .oneclip {
+  width: 55%;
+  height: auto;
+  aspect-ratio: 16/9;
+}
+.books .initial .sampledesc h2 {
+  font-size: 26px;
+}
+.books .initial .pickedfile {
+  height: clamp(195px, 25vh, 228px);
+}
+.page1 .fix-monitor:has(.ab-switch) .player.horizontal {
+  display: block;
+}
+.page1 .fix-monitor:has(.ab-switch) .player:not(.horizontal) #player-scene {
+  height: clamp(276px, calc(100svh - 354px), 514px);
+}
+.page1 .fix-monitor .ab-switch {
+  margin-bottom: 17px;
+}
+.books .fixes .pair:has(.horizontal) {
+  grid-template-columns: minmax(0, 1.04fr) minmax(415px, 1fr);
+  gap: 44px;
+}
+.books .fixes:has(.horizontal) {
+  width: min(1050px, 100%);
+}
+.books .fixdrawer .compare video,
+.books .fixdrawer .compare .cropped,
+.books .fixdrawer .gap-screen,
+.books .timing .drawer-body .gap-screen {
+  aspect-ratio: 16/9;
+  width: 100%;
+  height: auto;
+}
+.books .fixdrawer .compare .cropped.portrait {
+  height: clamp(200px, 41vh, 420px);
+  width: auto;
+  aspect-ratio: 9/16;
+}
+.books .fixdrawer .compare .cropped video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.books .manual .take-preview,
+.books .angle-ref video,
+.books .refvideo {
+  aspect-ratio: 16/9;
+}
+.books .refvideo {
+  height: auto;
+  width: 100%;
+  max-width: 740px;
+}
+.books .angle-ref video {
+  height: auto;
+}
+.books .fixdrawer .gap-screen {
+  max-height: 24vh;
+}
+.books .fixdrawer .gap-screen video {
+  object-fit: contain;
+}
+.sequence-still,
+.reference-track,
+.audition-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.reference-track {
+  visibility: hidden;
+}
+.reference-track.displayed {
+  visibility: visible;
+}
+#player-scene #main-video.master,
+.scene .sequence-still,
+.scene .reference-track {
+  transform: none;
+  filter: none;
+  object-fit: contain;
+  background: #161513;
+}
+.books .scene .poster,
+.books .scene #main-video:not(.master) {
+  object-position: var(--pan, 50%) center;
+  transform: none;
+}
+.books .scene:not(.land):not(.fit) .poster,
+.books .scene:not(.land):not(.fit) #main-video:not(.master) {
+  transform: translateY(var(--shift)) scale(var(--zoom));
+}
+body:not(.books) .wide .scene.land .poster,
+body:not(.books) .wide .scene.land #main-video,
+.books .scene.fit:not(.land) #main-video:not(.master),
+.books .scene.fit:not(.land) .poster {
+  object-fit: contain;
+  transform: none;
+  background: #161513;
+}
+.books .scene .footage-insert .surface {
+  transform: none;
+  object-fit: cover;
+}
+.books .scene .type-treatment {
+  font-family: Solar, TT, sans-serif;
+  top: 60%;
+  color: #fff;
+  font-size: min(6cqw, 8.8cqh);
+  line-height: 1.03;
+  text-shadow: 0 2px 6px #100a09a3;
+  background: none;
+  -webkit-text-stroke: 0;
+}
+.books .scene .type-treatment strong {
+  font-size: 1.24em;
+  color: white;
+}
+.books .scene .type-treatment strong:after {
+  content: ".";
+  color: #240bff;
+}
+.books .scene .type-treatment.altcolor strong {
+  color: #8ecaff;
+}
+.book-art {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  background: #fafafa;
+  color: #161517;
+  position: absolute;
+  inset: 0;
+  padding: 10%;
+  font-family: Solar, TT, sans-serif;
+  font-size: min(10cqw, 16cqh);
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+.book-art span {
+  font:
+    600 min(5.4cqw, 9cqh)/1.2 TT,
+    sans-serif;
+  color: #2d17e6;
+  letter-spacing: -0.025em;
+  margin-bottom: 5%;
+}
+.book-art b {
+  font-weight: 700;
+}
+.book-art i {
+  color: #2518ff;
+}
+.books .scene .live-copy {
+  font-family: Solar, TT, sans-serif;
+  font-weight: 700;
+  bottom: 9%;
+  font-size: min(7cqw, 9cqh);
+  -webkit-text-stroke: 0;
+  text-shadow: 0 2px 7px #0009;
+}
+.books .scene .live-copy:has(+ *) {
+  pointer-events: none;
+}
+.books .scene:has(.book-art) .live-copy {
+  display: none;
+}
+.books .scene .type-treatment ~ .live-copy {
+  display: none;
+}
+.books .scene:has(.type-treatment) .live-copy {
+  display: none;
+}
+/* One level of navigation, one section open. */
+.page3 main:has(.sequence-plan) {
+  padding: 10px 36px 18px;
+  min-height: calc(100svh - var(--head));
+  justify-content: center;
+}
+.page3 .sequence-plan {
+  width: min(100%, 1090px);
+  margin-inline: auto;
+}
+.page3 .sequence-plan .heading {
+  margin-bottom: clamp(22px, 3.8vh, 44px);
+}
+.page3 .sequence-plan h1 {
+  font-size: clamp(34px, 4.9vh, 49px);
+}
+.plan-workspace {
+  display: grid;
+  grid-template-columns: 1.12fr 4fr;
+  gap: 24px;
+  align-items: stretch;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 22px 24px 15px;
+  text-align: left;
+}
+.plan-workspace .clean-left {
+  padding-right: 24px;
+}
+.plan-workspace h3,
+.choice-heading {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 0 0 14px;
+}
+.plan-workspace .clean-left h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.plan-workspace .choice-heading h3 {
+  font-size: 21px;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.choice-heading {
+  justify-content: space-between;
+  gap: 10px;
+}
+.choice-heading > span {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: 9px;
+  font-weight: 500;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.section-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 0;
+  border-radius: 4px;
+}
+.section-picker .section-count {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--mint);
+  margin-right: 3px;
+}
+.section-picker select {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.section-picker:hover,
+.section-picker:focus-within {
+  color: var(--ink);
+}
+.section-picker:has(:focus-visible) {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.choice-heading i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.page3 .sequence-plan .shot > .scene,
+.page3 .sequence-plan .clean-video {
+  height: clamp(206px, calc(100svh - 495px), 346px);
+  aspect-ratio: auto;
+  border-radius: 14px;
+}
+.plan-workspace .pick {
+  position: relative;
+  min-width: 0;
+}
+.page3 .sequence-plan .picks {
+  gap: 16px;
+}
+.sequence-plan .desc {
+  display: flex;
+  margin-top: 9px;
+  gap: 4px;
+  align-items: center;
+}
+.sequence-plan .picklabel {
+  font-size: 15px;
+  white-space: nowrap;
+  min-width: 0;
+}
+.sequence-plan .picklabel strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.sequence-plan .chat-icon {
+  flex-shrink: 0;
+}
+.option-play {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+  left: 10px;
+  top: clamp(206px, calc(100svh - 495px), 346px);
+  transform: translateY(calc(-100% - 10px));
+  border-radius: 50%;
+  background: #141310b0;
+  color: white;
+  width: 29px;
+  height: 29px;
+  box-shadow: 0 0 0 1px #ffffff33;
+}
+.option-play:active:not(:disabled) {
+  transform: translateY(calc(-100% - 10px)) scale(0.96);
+}
+.option-play:hover,
+.auditioning .option-play {
+  background: var(--mint);
+  color: #17271f;
+}
+.plan .plan-workspace .pick > .asset-badge {
+  left: auto;
+  right: 9px;
+  bottom: 47px;
+  max-width: calc(100% - 57px);
+  padding: 6px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  top: auto;
+}
+.plan-workspace .auditioning .asset-badge {
+  display: none;
+}
+.plan-workspace .active-tag {
+  bottom: auto;
+  top: 10px;
+  left: 9px;
+}
+.plan .plan-workspace .under-options {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.page3 .sequence-plan .plan-actions {
+  position: static;
+  background: none;
+  padding: 20px 0 0;
+  margin: 0;
+}
+.plan-actions .quick-build {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 9px;
+}
+.sequence-plan .plan-actions .primary {
+  min-width: 124px;
+}
+.wide.page3 .sequence-plan {
+  width: min(100%, 1120px);
+}
+.wide .plan-workspace {
+  grid-template-columns: 1.5fr 2fr;
+}
+.wide.page3 .sequence-plan .picks {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+.wide.page3 .sequence-plan .shot > .scene,
+.wide.page3 .sequence-plan .clean-video {
+  height: auto;
+  aspect-ratio: 16/9;
+}
+.wide.page3 .sequence-plan .desc {
+  margin-top: 5px;
+}
+.wide.page3 .sequence-plan .option-play {
+  top: calc(100% - 34px);
+}
+.wide.page3 .sequence-plan .pick .asset-badge {
+  bottom: 44px;
+}
+.wide.page3 .sequence-plan .clean-left {
+  align-self: stretch;
+}
+.wide .plan-workspace .clean-video {
+  margin-top: clamp(0px, 5vh, 54px);
+}
+.wide .plan-workspace .chat-icon {
+  width: 28px;
+  height: 28px;
+}
+.wide.page3 .sequence-plan .plan-workspace {
+  grid-template-columns: 1.5fr 2fr;
+}
+.wide.page3 .sequence-plan {
+  max-width: clamp(840px, calc((100svh - 491px) * 3.1), 1120px);
+}
+.wide.page3 .sequence-plan .heading {
+  margin-bottom: 20px;
+}
+.books .mix-rail .cut-option {
+  min-height: 48px;
+}
+.books #chapters {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+@media (max-height: 820px) {
+  .page3 .sequence-plan .heading {
+    margin-bottom: 18px;
+  }
+  .page3 .sequence-plan .plan-workspace {
+    padding: 15px 17px 11px;
+    gap: 18px;
+  }
+  .page3 .sequence-plan .plan-actions {
+    padding-top: 12px;
+  }
+  .page3 .sequence-plan .under-options {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  .plan-workspace .clean-left {
+    padding-right: 17px;
+  }
+  .initial .ratio-block {
+    margin-block: 17px;
+  }
+  .wide.page3 .sequence-plan .picks {
+    gap: 8px 15px;
+  }
+  .wide.page3 .sequence-plan .pick .chat-icon {
+    height: 25px;
+    width: 25px;
+  }
+  .wide.page3 .sequence-plan .pick .option-play {
+    top: calc(100% - 30px);
+  }
+  .page3 .sequence-plan .choice-heading,
+  .plan-workspace h3 {
+    margin-bottom: 9px;
+  }
+  .wide.page3 .sequence-plan .choice-heading h3 {
+    margin: 0;
+  }
+  .page3 .sequence-plan .choice-heading h3 {
+    margin: 0;
+  }
+}
+@media (max-height: 755px) {
+  .wide.page3 .sequence-plan {
+    max-width: 790px;
+  }
+  .page3 .sequence-plan h1 {
+    font-size: 32px;
+  }
+  .page3 .sequence-plan .heading,
+  .wide.page3 .sequence-plan .heading {
+    margin-bottom: 13px;
+  }
+  .page3 main:has(.sequence-plan) {
+    padding: 3px 30px 8px;
+  }
+  .wide.page3 .sequence-plan .primary {
+    height: 42px;
+    min-height: 42px;
+  }
+  .wide.page3 .sequence-plan .choice-heading h3 {
+    font-size: 18px;
+  }
+}
+
+/* The destination changes where a vertical clip goes, never its shape. */
+body:not(.books) .initial .ratio .ratio-icon i {
+  height: 29px;
+  width: 17px;
+}
+.initial .ratio strong {
+  font-size: 16px;
+}
+.initial .ratio {
+  gap: 9px;
+}
+.page3:not(.wide) .sequence-plan {
+  max-width: clamp(858px, calc((100svh - 446px) * 3.2), 1090px);
+}
+.page3:not(.wide) .plan-workspace {
+  grid-template-columns: calc(20% + 4px) minmax(0, 1fr);
+  gap: 22px;
+}
+.page3:not(.wide) .plan-workspace .clean-left {
+  padding-right: 22px;
+}
+.page3:not(.wide) .plan-workspace .picks {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.page3:not(.wide) .sequence-plan .shot > .scene,
+.page3:not(.wide) .sequence-plan .clean-video {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 9/16;
+}
+.page3:not(.wide) .sequence-plan .option-play {
+  top: calc(100% - 37px);
+}
+.books .scene .type-treatment,
+.books .scene .type-treatment strong {
+  letter-spacing: -0.025em;
+  word-spacing: 0.025em;
+}
+@media (max-height: 775px), (max-width: 1020px) {
+  .sequence-plan .plan-workspace .picklabel {
+    font-size: 13px;
+  }
+  .plan .plan-workspace .pick > .asset-badge {
+    font-size: 11px;
+    padding: 5px 6px;
+    gap: 4px;
+    right: 6px;
+  }
+  .page3:not(.wide) .sequence-plan .option-play {
+    left: 7px;
+  }
+}
+/* The filmstrip, swap options, and reels use the same source proportions as the plan. */
+body:not(.books) .stockdrawer .source-view,
+body:not(.books) .stockdrawer .similar-shot {
+  width: 100%;
+  aspect-ratio: 9/16;
+}
+body:not(.books) .stockdrawer .altgrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+body:not(.books) .stockdrawer .altchoice {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+}
+body:not(.books) .stockdrawer .altchoice b {
+  display: block;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+body:not(.books) .stockdrawer .altchoice em {
+  font-size: 11px;
+}
+body:not(.books) .similar-shot .stockstill:has(.filmcard, .whiteboard) {
+  width: 100%;
+  left: 0;
+}
+body:not(.books) .similar-shot > span {
+  font-size: 10px;
+  padding: 3px 4px;
+  right: 6px;
+  bottom: 5px;
+}
+body:not(.books) .stockdrawer .altchoice .surface {
+  object-position: center;
+}
+#app:not(.wide) .mix-rail .cut-thumb {
+  width: clamp(24px, 3.5vh, 36px);
+}
+#app:not(.wide) .cut-thumb .scene,
+#app:not(.wide) .solution-pic .scene {
+  aspect-ratio: 9/16;
+}
+#app:not(.wide) .studio .swap-pic {
+  width: min(100%, clamp(61px, 9vh, 90px));
+  height: auto;
+  aspect-ratio: 9/16;
+}
+#app:not(.wide) .studio .single .swap-pic {
+  width: 34px;
+}
+#app:not(.wide) .studio .swap-pic .scene {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 9/16;
+}
+#app:not(.wide) .trials .six {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+#app:not(.wide) .trials .trial-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+  padding: 7px 12px 7px 7px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+#app:not(.wide) .trials .test-thumb {
+  flex: 0 0 clamp(54px, calc(15.2vh - 55px), 90px);
+  border-radius: 9px;
+}
+#app:not(.wide) .trials .test-thumb .scene {
+  border-radius: 9px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9/16;
+}
+#app:not(.wide) .trials .trial-text {
+  width: auto;
+  flex: 1;
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+}
+#app:not(.wide) .trials .trial-text em {
+  font-size: 12px;
+  line-height: 1.3;
+}
+#app:not(.wide) .trials .include {
+  position: static;
+  order: 3;
+}
+#app:not(.wide) .trials .trial-card.included {
+  border-color: var(--mint);
+}
+#app:not(.wide) .trials .include .tick {
+  width: 20px;
+  height: 20px;
+}
+#app:not(.wide) .trials .trial-card.included .test-thumb {
+  outline: none;
+}
+.scene.v1 .sequence-still,
+#player-scene.warm-trial .reference-track {
+  filter: sepia(0.32) saturate(1.22) brightness(1.05);
+}
+@media (max-height: 780px) {
+  #app:not(.wide) .trials .trial-card {
+    padding-block: 5px;
+    gap: 10px;
+  }
+  #app:not(.wide) .trials .six {
+    gap: 9px 12px;
+  }
+}
+
+/* Show resolved artwork without a motion preview in the plan. */
+.books #app:not(.wide) .scene img.graphic-frame {
+  object-fit: contain;
+  max-width: none;
+  width: 116%;
+  left: -8%;
+  background: #fff;
+}
+.books #app:not(.wide) .scene img.book-frame-0 {
+  width: 143%;
+  left: -11%;
+}
+.books #app:not(.wide) .scene img.book-frame-6 {
+  width: 158%;
+  left: -29%;
+}
+.books #app:not(.wide) .scene img:is(.book-frame-2, .book-frame-5) {
+  background: #0b0b0b;
+}
+.books #app:not(.wide) .scene img.graphic-frame:not([class*="book-frame-"]) {
+  width: 100%;
+  left: 0;
+}
+.scene:has(.splitshot) > .poster,
+#player-scene.scene:has(.splitshot) > #main-video {
+  inset: 0;
+  width: 100%;
+  height: 55%;
+  transform: none;
+  object-fit: cover;
+  object-position: 50% 29%;
+  mask-image: none;
+}
+
+.page3 .clean-video {
+  cursor: default;
+  display: block;
+}
+.page3 .clean-video img.poster {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.page3 .clean-video:hover {
+  transform: none;
+}
+.sounditem .sel-sound {
+  width: 100%;
+  flex: 1;
+  grid-column: 1/-1;
+}
