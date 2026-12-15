@@ -1,0 +1,29 @@
+# Creative DNA session alpha
+
+Version 0.1.0-alpha.1. This private desktop rehearsal uses the HyperFrames prototype. It opens on an empty upload screen. Choosing or dropping a file loads the included sample. No file chooser opens, no footage is transferred, and no posts are sent. Processing, chat replies, and scheduling are simulated.
+
+## Rehearse locally
+
+Use Node 20 or newer and a current desktop browser. The launcher has no package dependencies. If working from a Git checkout, run `git lfs pull --include="prototypes/creative-dna/alpha/site/session.hfa"` from the repository root. The private rehearsal folder already contains the full file. Keep the folder private because it includes a separate key in `private/`.
+
+From the rehearsal folder, run `node session.mjs`. In a source checkout, use `node session.mjs /path/to/session.key` to supply the matching key from outside the repository. Open the printed loopback link in a browser on the same computer. Stop the server with Ctrl+C. Keep this link private. It only works while the process runs.
+
+For a coding agent running on the same computer, open the private rehearsal folder and paste this prompt.
+
+> Run `node session.mjs` here and leave it running. Reply with “Upload your footage” as a clickable link using the full URL it prints, including the part after #.
+
+Select **Choose a file** to begin. Click the HyperFrames logo during a simulated wait to skip it. Reload to reset the session. In Storyboards, the leftmost selection for each section plays first. Other picks remain available in Review. Trial reels are optional.
+
+## Session handoff after approval
+
+The static files in `site/` are ready for an HTTPS host. Deploy only the contents of `site/` and verify that the session file is the full binary. Keep the key outside the site and repository. The browser reads it from the URL fragment after `#`. Anyone with the complete invitation can access the session, including the agent service that receives the prompt.
+
+After hosting is approved, verify the full address in a fresh desktop browser. Replace `<session-url>` below with the complete HTTPS address of the site directory followed by `#` and the key. Check that the agent returns the entire link.
+
+> I’m ready to edit a short in the HyperFrames alpha. Send me a clickable “Upload your footage” link using this full session URL, including everything after the # — <session-url>
+
+## Rebuild the sample
+
+In the source checkout, run `node pack.mjs /path/to/standalone.html /private/location/new-session.key`. The packer creates a fresh key and replaces `site/session.hfa` with the compressed, encrypted standalone prototype. Keep each key with its matching version in private storage. Verify the new pair locally before sharing a session.
+
+The prototype bundle includes the demo media, transcript, editing choices, font files, styles and scripts. The sample and its media are for this research session. No additional redistribution rights are granted for third-party materials.

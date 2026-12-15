@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <link rel="icon" href="data:," />
+    <meta name="referrer" content="no-referrer" />
+    <title>HyperFrames · Creative DNA alpha</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        background: #211f1c;
+        color: #faf9f6;
+        font:
+          16px system-ui,
+          sans-serif;
+      }
+      main {
+        display: grid;
+        justify-items: center;
+        max-width: 32rem;
+        text-align: center;
+        padding: 2rem;
+      }
+      svg {
+        width: 46px;
+        fill: #3ce4aa;
+      }
+      h1 {
+        font-size: 28px;
+        margin: 16px 0 4px;
+        letter-spacing: -0.04em;
+      }
+      p {
+        color: #c4c1bb;
+        line-height: 1.5;
+        margin: 6px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg viewBox="0 0 48 30" aria-hidden="true">
+        <path
+          d="M23 1 3 11Q-2 15 3 19L16 28Q20 30 21 25L26 4Q27 0 23 1ZM25 29 45 19Q50 15 45 11L32 2Q28 0 27 5L22 26Q21 30 25 29Z"
+        />
+      </svg>
+      <h1>HyperFrames</h1>
+      <p id="status" role="status">Opening your alpha session…</p>
+      <noscript>Turn on JavaScript to open this session.</noscript>
+    </main>
+    <script type="module">
+      const status = document.getElementById("status");
+      async function openSession() {
+        const fragment = location.hash.slice(1);
+        if (!/^[\w-]{43}$/.test(fragment)) {
+          status.textContent = "Open the complete link from your session invite.";
+          return;
+        }
+        if (!window.crypto.subtle || !window.DecompressionStream) {
+          status.textContent =
+            "Open the session link in a current desktop browser over HTTPS or localhost.";
+          return;
+        }
+        const raw = Uint8Array.from(
+          atob(fragment.replace(/-/g, "+").replace(/_/g, "/") + "="),
+          (c) => c.charCodeAt(0),
+        );
+        const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+        const response = await fetch("./session.hfa", {
+          cache: "no-store",
+          credentials: "omit",
+          redirect: "error",
+        });
+        if (!response.ok) throw new Error("Session unavailable");
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length < 1000) throw new Error("Session file unavailable");
+        const plain = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: bytes.subarray(0, 12) },
+          key,
+          bytes.subarray(12),
+        );
+        const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+        // Mount the authenticated standalone in the top document so transport
+        // controls receive pointer and keyboard events across the whole viewport.
+        const html = await new Response(stream).text();
+        const app = new DOMParser().parseFromString(html, "text/html");
+        const source = app.querySelector("body > script");
+        if (!source || source.src || !app.getElementById("app")) throw new Error("Invalid session");
+        const script = document.createElement("script");
+        script.textContent = source.textContent;
+        source.remove();
+        document.head.querySelector("style").replaceWith(...app.head.querySelectorAll("style"));
+        document.body.replaceWith(app.body);
+        document.body.append(script);
+      }
+      window.addEventListener("hashchange", () => location.reload());
+      openSession().catch(() => {
+        status.textContent =
+          "This session couldn’t open. Check the full invitation link and try again.";
+      });
+    </script>
+  </body>
+</html>
