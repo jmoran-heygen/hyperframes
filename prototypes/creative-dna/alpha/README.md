@@ -12,7 +12,9 @@ For a coding agent running on the same computer, open the private rehearsal fold
 
 > Run `node session.mjs` here and leave it running. Reply with “Upload your footage” as a clickable link using the full URL it prints, including the part after #.
 
-Select **Choose a file** to begin. Click the HyperFrames logo during a simulated wait to skip it. Reload to reset the session. In Storyboards, the leftmost selection for each section plays first. Other picks remain available in Review. Trial reels are optional.
+Select **Choose a file** to begin. Click the HyperFrames logo during a simulated wait to skip it. Reload to reset the session. In Storyboards, the leftmost selection for each section plays first. Other picks remain available in Review.
+
+Choose **Schedule posts** in Review. With **Instagram Reels** selected, choose **Set up** beside **Instagram trial reels** to test alternate hooks. Other destinations receive only the main cut.
 
 ## Session handoff after approval
 
